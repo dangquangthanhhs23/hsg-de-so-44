@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Thi HSG Tỉnh Môn Tiếng Anh - Đề Số 43</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-dark: #1e429f;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --border: #d1d5db;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+        
+        /* Header & Timer */
+        .top-bar {
+            position: sticky; top: 0; z-index: 1000;
+            background: var(--primary-dark); color: white;
+            padding: 12px 24px; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .top-bar h1 { margin: 0; font-size: 1.15rem; }
+        .timer-box {
+            background: #dc2626; color: white; padding: 6px 16px; border-radius: 20px;
+            font-weight: bold; font-size: 1.1rem; letter-spacing: 1px;
+        }
+
+        .container { max-width: 960px; margin: 24px auto; padding: 0 16px 60px; }
+        .card {
+            background: var(--card); border-radius: 10px; padding: 24px;
+            margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+        h2 { color: var(--primary-dark); border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-top: 0; }
+        h3 { color: var(--primary); margin-top: 20px; }
+        
+        /* Student Info */
+        .info-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+        .info-grid label { font-weight: 600; display: block; margin-bottom: 6px; }
+        .info-grid input {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: 6px; font-size: 1rem;
+        }
+
+        /* Audio Player */
+        .audio-box {
+            background: #eff6ff; border-left: 4px solid var(--primary);
+            padding: 12px 16px; border-radius: 6px; margin: 12px 0 20px;
+        }
+        .audio-box audio { width: 100%; margin-top: 6px; }
+
+        /* Questions */
+        .q-item {
+            padding: 12px 14px; border-bottom: 1px dashed #e5e7eb;
+            border-radius: 6px; transition: background 0.2s;
+        }
+        .q-item:last-child { border-bottom: none; }
+        .q-text { font-weight: 500; margin-bottom: 8px; }
+        .options label {
+            display: inline-block; margin-right: 18px; margin-bottom: 6px;
+            cursor: pointer; padding: 4px 10px; border-radius: 4px; border: 1px solid transparent;
+        }
+        .options label:hover { background: #f3f4f6; }
+        .options.vertical label { display: block; margin-right: 0; }
+        
+        input[type="text"], textarea {
+            padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px;
+            font-size: 0.95rem;
+        }
+        input.inline-input { width: 180px; margin: 0 4px; }
+        input.wide-input { width: 100%; max-width: 520px; margin-top: 6px; }
+        textarea { width: 100%; min-height: 220px; margin-top: 8px; resize: vertical; }
+
+        /* Passage */
+        .passage {
+            background: #f9fafb; border: 1px solid #e5e7eb; padding: 16px 20px;
+            border-radius: 8px; margin-bottom: 16px; text-align: justify;
+        }
+
+        /* Matching table */
+        .match-table { width: 100%; border-collapse: collapse; margin: 12px 0; max-width: 450px; }
+        .match-table th, .match-table td { border: 1px solid var(--border); padding: 8px 12px; text-align: left; }
+        .match-table th { background: #eff6ff; }
+
+        /* Explanation & Grading */
+        .explanation {
+            display: none; margin-top: 8px; padding: 10px 14px;
+            background: #f0fdf4; border-left: 4px solid var(--success);
+            border-radius: 4px; font-size: 0.92rem; color: #14532d;
+        }
+        .q-item.wrong .explanation {
+            background: #fef2f2; border-left-color: var(--danger); color: #7f1d1d;
+        }
+        .q-item.correct { background: #f0fdf4; }
+        .q-item.wrong { background: #fef2f2; }
+
+        /* Submit & Result */
+        .btn-submit {
+            background: var(--success); color: white; border: none;
+            padding: 14px 36px; font-size: 1.1rem; font-weight: bold;
+            border-radius: 8px; cursor: pointer; display: block; margin: 20px auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-submit:hover { background: #047857; }
+        .btn-submit:disabled { background: #9ca3af; cursor: not-allowed; }
+
+        #result-panel {
+            display: none; background: #fffbeb; border: 2px solid var(--warning);
+            border-radius: 10px; padding: 24px; margin-bottom: 24px; text-align: center;
+        }
+        .score-big { font-size: 2.4rem; font-weight: bold; color: var(--primary-dark); }
+        .score-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px; margin-top: 16px;
+        }
+        .score-box {
+            background: white; padding: 12px; border-radius: 8px; border: 1px solid #fde68a;
+        }
+        .status-msg { margin-top: 12px; font-weight: 600; color: var(--success); }
+        .word-count { font-size: 0.9rem; color: #4b5563; margin-top: 4px; text-align: right; }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">
+    <h1>ĐỀ THI HSG TỈNH TIẾNG ANH - ĐỀ SỐ 43</h1>
+    <div class="timer-box" id="timer">150:00</div>
+</div>
+
+<div class="container">
+    <!-- BẢNG KẾT QUẢ (Hiện sau khi nộp bài) -->
+    <div id="result-panel">
+        <h2>KẾT QUẢ BÀI LÀM</h2>
+        <div class="score-big" id="total-score">0 / 100</div>
+        <p style="margin: 4px 0; color: #4b5563;">(Điểm các câu khách quan & tự luận ngắn. Phần Essay giáo viên chấm bổ sung dựa trên gợi ý bên dưới)</p>
+        <div class="score-grid">
+            <div class="score-box"><strong>Listening:</strong> <span id="s-listen">0</span> / 25</div>
+            <div class="score-box"><strong>Grammar & Lex:</strong> <span id="s-gram">0</span> / 25</div>
+            <div class="score-box"><strong>Reading:</strong> <span id="s-read">0</span> / 40</div>
+            <div class="score-box"><strong>Writing (P1+P2):</strong> <span id="s-write">0</span> / 10</div>
+        </div>
+        <div class="status-msg" id="sheet-status">Đang đồng bộ điểm lên Google Sheets...</div>
+    </div>
+
+    <!-- THÔNG TIN THÍ SINH -->
+    <div class="card">
+        <h2>THÔNG TIN THÍ SINH</h2>
+        <div class="info-grid">
+            <div>
+                <label for="student-name">Họ và tên thí sinh (*):</label>
+                <input type="text" id="student-name" placeholder="Nhập họ và tên đầy đủ...">
+            </div>
+            <div>
+                <label for="student-sbd">Số báo danh / Lớp (*):</label>
+                <input type="text" id="student-sbd" placeholder="VD: 12A1 - 05">
+            </div>
+        </div>
+    </div>
+
+    <form id="quiz-form">
+        <!-- ==================== I. LISTENING ==================== -->
+        <div class="card">
+            <h2>I. LISTENING (25 questions)</h2>
+            <p><em>Bài nghe gồm 3 phần, mỗi phần được nghe hai lần.</em></p>
+
+            <h3>Part 1. Questions 1–8: Listen and decide True (T) or False (F).</h3>
+            <div class="audio-box">
+                <strong>Audio Part 1 (Digital Detox):</strong>
+                <audio controls src="part1.mp3">Trình duyệt của bạn không hỗ trợ phát âm thanh.</audio>
+            </div>
+            <div id="l-part1"></div>
+
+            <h3>Part 2. Questions 9–18: Complete the sentences with NO MORE THAN TWO WORDS.</h3>
+            <div class="audio-box">
+                <strong>Audio Part 2 (Honeybees):</strong>
+                <audio controls src="part2.mp3">Trình duyệt của bạn không hỗ trợ phát âm thanh.</audio>
+            </div>
+            <div id="l-part2"></div>
+
+            <h3>Part 3. Questions 19–25: Choose the answer A, B, C or D.</h3>
+            <div class="audio-box">
+                <strong>Audio Part 3 (Working from home):</strong>
+                <audio controls src="part3.mp3">Trình duyệt của bạn không hỗ trợ phát âm thanh.</audio>
+            </div>
+            <div id="l-part3"></div>
+        </div>
+
+        <!-- ==================== II. GRAMMAR AND LEXICAL ITEMS ==================== -->
+        <div class="card">
+            <h2>II. GRAMMAR AND LEXICAL ITEMS (25 questions)</h2>
+
+            <h3>Part 1. Questions 1–15: Choose the correct word or phrase.</h3>
+            <div id="g-part1"></div>
+
+            <h3>Part 2. Questions 16–20: Word Formation.</h3>
+            <div class="passage">
+                <strong>A voyage worth reading about</strong><br>
+                Few travel books are as (16. INSPIRE) <input type="text" class="inline-input" name="g16" id="g16"> as the story of a young woman who sails alone across the ocean. Faced with (17. SEEM) <input type="text" class="inline-input" name="g17" id="g17"> endless storms, she remains calm and (18. COURAGE) <input type="text" class="inline-input" name="g18" id="g18">. At the start, she seems a most (19. LIKELY) <input type="text" class="inline-input" name="g19" id="g19"> hero, having little experience of the sea. As the journey goes on, however, her confidence steadily (20. STRONG) <input type="text" class="inline-input" name="g20" id="g20">.
+            </div>
+            <div id="g-part2-exp"></div>
+
+            <h3>Part 3. Questions 21–25: Match words in A with B, then use the correct form of the phrases.</h3>
+            <table class="match-table">
+                <tr><th>Column A</th><th>Column B</th></tr>
+                <tr><td>bite</td><td>the music</td></tr>
+                <tr><td>jump</td><td>the shots</td></tr>
+                <tr><td>call</td><td>the bullet</td></tr>
+                <tr><td>break</td><td>the gun</td></tr>
+                <tr><td>face</td><td>the ice</td></tr>
+            </table>
+            <div id="g-part3"></div>
+        </div>
+
+        <!-- ==================== III. READING ==================== -->
+        <div class="card">
+            <h2>III. READING (40 questions)</h2>
+
+            <h3>Part 1. Questions 1–10: Choose the answer A, B, C or D.</h3>
+            <div class="passage">
+                <strong>VERTICAL FARMING</strong><br>
+                The world’s population is growing, but the amount of farmland is not. Vertical farming, in which crops are grown in stacked layers indoors, may well <strong>(1)</strong> ______ part of the answer. Because the plants are grown under <strong>(2)</strong> ______ conditions, farmers do not have to <strong>(3)</strong> ______ with droughts or floods. Water is collected and used again, so <strong>(4)</strong> ______ is greatly reduced. Supporters also <strong>(5)</strong> ______ out that food can be produced close to the people who eat it. <strong>(6)</strong> ______, the technology is not without its drawbacks. The lamps consume a large <strong>(7)</strong> ______ of electricity, which pushes up costs. As a result, only a limited <strong>(8)</strong> ______ of crops, mainly leafy vegetables, can be grown at a <strong>(9)</strong> ______. Unless energy becomes cheaper, vertical farms are unlikely to <strong>(10)</strong> ______ traditional agriculture.
+            </div>
+            <div id="r-part1"></div>
+
+            <h3>Part 2. Questions 11–20: Fill in each gap with ONE suitable word.</h3>
+            <div class="passage">
+                <strong>Repair Cafés</strong><br>
+                What do you do (11) <input type="text" class="inline-input" style="width:100px" name="r11" id="r11"> your toaster stops working? Many people would simply throw it away, but a growing number are taking such items to a repair café. This is a place (12) <input type="text" class="inline-input" style="width:100px" name="r12" id="r12"> volunteers help visitors to mend broken objects free (13) <input type="text" class="inline-input" style="width:100px" name="r13" id="r13"> charge. The first one opened in the Netherlands in 2009, and since (14) <input type="text" class="inline-input" style="width:100px" name="r14" id="r14"> the idea has spread to many countries.<br><br>
+                Visitors do not just hand (15) <input type="text" class="inline-input" style="width:100px" name="r15" id="r15"> their belongings and leave. Instead, they are encouraged to sit beside the volunteer so (16) <input type="text" class="inline-input" style="width:100px" name="r16" id="r16"> to learn how the repair is done. Not every item can (17) <input type="text" class="inline-input" style="width:100px" name="r17" id="r17"> saved, but a large proportion can. The benefits go (18) <input type="text" class="inline-input" style="width:100px" name="r18" id="r18"> saving money: less rubbish is produced, and neighbours get to know one (19) <input type="text" class="inline-input" style="width:100px" name="r19" id="r19">. It is hoped that, in years to come, repairing will once again be seen (20) <input type="text" class="inline-input" style="width:100px" name="r20" id="r20"> a normal thing to do.
+            </div>
+            <div id="r-part2-exp"></div>
+
+            <h3>Part 3. Questions 21–30: The Classroom of Tomorrow.</h3>
+            <div class="passage">
+                <strong>A.</strong> In the 1920s, many people believed that new inventions would soon transform schooling. Film and radio were expected to bring the finest lecturers into every village, and some even suggested that textbooks would become unnecessary. At about the same time, the psychologist Sidney Pressey designed a small machine that could give multiple-choice tests and mark them at once, freeing teachers from routine work. Few schools bought it. Money was short, and many teachers doubted that a box could understand a child. Radio lessons did reach some classrooms, but they supported teachers rather than replacing them.<br><br>
+                <strong>B.</strong> The 1950s brought fresh excitement. Television was entering millions of homes, and educators argued that one excellent teacher on screen could serve thousands of pupils, a welcome idea when classrooms were overcrowded. B. F. Skinner promoted teaching machines that led learners forward in tiny steps and rewarded each correct answer. Magazines printed cheerful pictures of children sitting in neat rows, each facing a machine. The message was that progress meant efficiency: more pupils, taught faster, by better equipment. Yet interest faded as pupils grew bored with lessons that never answered their questions.<br><br>
+                <strong>C.</strong> From the 1980s, the personal computer changed the discussion. Instead of watching, pupils were now expected to create, by writing simple programs and searching for information. By the 2000s, interactive whiteboards and the internet had become common in many countries. However, experience had made people more cautious. Researchers reported that equipment alone did little to raise results, and parents began to worry about distraction and eye strain. Today’s designers often talk less about machines and more about flexible furniture, natural light and teamwork. The classroom of the future, it seems, may depend as much on good teachers as on clever devices.
+            </div>
+            <p><strong>Headings (Questions 21–23):</strong> i. Learning by doing, with greater caution | ii. The disappearance of the teacher | iii. Early hopes meet practical limits | iv. Teaching large numbers efficiently | v. A return to traditional textbooks</p>
+            <div id="r-part3"></div>
+
+            <h3>Part 4. Questions 31–40: The Story of Chocolate.</h3>
+            <div class="passage">
+                Chocolate has a long history. The cacao tree is native to the Americas, and peoples such as the Maya prepared its beans as a drink long before Europeans arrived. It was usually bitter and frothy, and was often flavoured with chilli. Among the Aztecs, the beans were so highly valued that they served as money.<br><br>
+                The Spanish carried cacao to Europe in the sixteenth century. There it was sweetened with sugar, which made it far more palatable to European tastes. For many years it remained an expensive drink enjoyed mainly by the nobility. In the seventeenth century, chocolate houses opened in London, where wealthy customers met to discuss politics and business. Some doctors recommended the drink as a remedy for weakness, while others warned that it was harmful.<br><br>
+                The nineteenth century turned chocolate from a luxury drink into a food for ordinary people. In 1828, a Dutch chemist, Coenraad van Houten, patented a press that removed much of the fat, known as cocoa butter, from the beans. The result was a fine powder that was cheaper and easier to mix. Later, the English firm Fry’s found that melted cocoa butter could be added back to make a solid bar. In the 1870s, Daniel Peter of Switzerland created milk chocolate using the condensed milk associated with his neighbour Henri Nestlé, and Rodolphe Lindt developed a process called conching, which gave chocolate a smooth texture.<br><br>
+                Mass production and falling sugar prices then made chocolate affordable to millions. Companies competed with attractive packaging and advertising, and boxes of chocolates became popular gifts.<br><br>
+                Today most of the world’s cacao is grown in West Africa, far from its original home. Many farmers there earn very little, and the trees are vulnerable to disease and changes in climate. As a result, a number of producers and shoppers now support schemes intended to pay growers more fairly and protect forests.
+            </div>
+            <div id="r-part4"></div>
+        </div>
+
+        <!-- ==================== IV. WRITING ==================== -->
+        <div class="card">
+            <h2>IV. WRITING</h2>
+
+            <h3>Part 1. Questions 1–5: Rewrite each sentence so that its meaning stays the same.</h3>
+            <div id="w-part1"></div>
+
+            <h3>Part 2. Questions 6–10: Key word transformation (3 to 6 words).</h3>
+            <div id="w-part2"></div>
+
+            <h3>Part 3. Essay (about 200 words).</h3>
+            <p><strong>Topic:</strong> Short video platforms have become a major source of entertainment and information for teenagers, but they have also caused a number of problems. What are the most serious problems, and what solutions can you suggest? Give reasons and include relevant examples from your own knowledge or experience.</p>
+            <textarea id="essay-text" placeholder="Viết bài luận khoảng 200 từ vào đây..."></textarea>
+            <div class="word-count" id="essay-count">Số từ: 0</div>
+            <div class="explanation" id="essay-feedback"></div>
+        </div>
+
+        <button type="button" class="btn-submit" id="submit-btn" onclick="submitQuiz()">NỘP BÀI & XEM ĐIỂM</button>
+    </form>
+</div>
+
+<script>
+// === DÁN LINK GOOGLE APPS SCRIPT CỦA BẠN VÀO DƯỚI ĐÂY ===
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxCMzpq4okialC0SVgs7A9qoGR79HzBJnqZaL5UaXHmIHL1YwnIS8i9RwHUiC1zmdxI/exec";
+
+// === DỮ LIỆU ĐỀ THI, ĐÁP ÁN & GIẢI THÍCH ===
+const lPart1 = [
+    { id: "l1", q: "1. The author decided to write the book after losing her phone.", ans: "F", exp: "Sai (False). Tác giả quyết định viết sách vì một buổi tối ăn cơm, cả 4 người trong nhà đều nhìn chằm chằm vào điện thoại và không ai nói chuyện suốt 10 phút." },
+    { id: "l2", q: "2. Her children welcomed the idea of a screen-free weekend from the start.", ans: "F", exp: "Sai (False). Chúng phàn nàn kịch liệt vào sáng thứ Bảy ('complained bitterly'). Đến Chủ nhật mới bắt đầu thích." },
+    { id: "l3", q: "3. Her colleague used to check his email during the night.", ans: "T", exp: "Đúng (True). Đồng nghiệp của cô từng thức dậy lúc 3 giờ sáng để kiểm tra email công việc." },
+    { id: "l4", q: "4. Her grandmother found it hard to fill her evenings without a screen.", ans: "F", exp: "Sai (False). Bà cô chưa bao giờ gặp khó khăn trong việc giết thời gian buổi tối (bà may vá, thăm hàng xóm và kể chuyện)." },
+    { id: "l5", q: "5. According to the author, people mainly pick up their phones out of habit.", ans: "T", exp: "Đúng (True). Tác giả nói: 'mostly it's simply habit. We do it without deciding to.'" },
+    { id: "l6", q: "6. The second half of the book is different in style from the first half.", ans: "T", exp: "Đúng (True). Nửa đầu giải thích nghiên cứu, nửa sau rất khác: là sách bài tập ('a workbook with short tasks')." },
+    { id: "l7", q: "7. The author advises readers to give up social media completely.", ans: "F", exp: "Sai (False). Cô ấy không yêu cầu ai từ bỏ mạng xã hội, chỉ khuyên đặt ra giới hạn rõ ràng." },
+    { id: "l8", q: "8. Sales of the book have been lower than the publisher predicted.", ans: "F", exp: "Sai (False). Nhà xuất bản dự đoán doanh số khiêm tốn, nhưng thực tế đã phải in lại tới 3 lần." }
+];
+
+const lPart2 = [
+    { id: "l9", q: "9. Bees are now often kept on the ______ of city buildings.", ans: ["roofs"], exp: "Đáp án: <strong>roofs</strong> (mái nhà). Nghe: '...keep on the roofs of city buildings.'" },
+    { id: "l10", q: "10. About one third of the food we eat depends on ______.", ans: ["pollination"], exp: "Đáp án: <strong>pollination</strong> (sự thụ phấn)." },
+    { id: "l11", q: "11. City bees benefit from a wide variety of ______.", ans: ["flowers"], exp: "Đáp án: <strong>flowers</strong> (hoa)." },
+    { id: "l12", q: "12. In the countryside, bees may be harmed by the use of ______.", ans: ["pesticides"], exp: "Đáp án: <strong>pesticides</strong> (thuốc trừ sâu)." },
+    { id: "l13", q: "13. A worker bee communicates the position of food by performing a ______.", ans: ["waggle dance"], exp: "Đáp án: <strong>waggle dance</strong> (điệu nhảy lắc lư)." },
+    { id: "l14", q: "14. Bees use the ______ to find their direction.", ans: ["sun"], exp: "Đáp án: <strong>sun</strong> (mặt trời)." },
+    { id: "l15", q: "15. In winter, bees keep warm by forming a ______.", ans: ["cluster"], exp: "Đáp án: <strong>cluster</strong> (cụm/đàn chặt)." },
+    { id: "l16", q: "16. The greatest natural threat to colonies is a tiny ______.", ans: ["mite"], exp: "Đáp án: <strong>mite</strong> (con ve/rận nhỏ)." },
+    { id: "l17", q: "17. New beekeepers are advised to join a local ______.", ans: ["association"], exp: "Đáp án: <strong>association</strong> (hiệp hội)." },
+    { id: "l18", q: "18. Residents can help bees by leaving out a shallow dish of ______.", ans: ["water"], exp: "Đáp án: <strong>water</strong> (nước)." }
+];
+
+const lPart3 = [
+    { id: "l19", q: "19. Why did Helen first start working from home?", opts: ["A. Her company closed its office.", "B. She wanted to look after a relative.", "C. She disliked her colleagues.", "D. Her doctor advised it."], ans: "B", exp: "Đáp án <strong>B</strong>. Bố Helen bị ốm và cô muốn ở nhà chăm sóc ông." },
+    { id: "l20", q: "20. The interviewer mistakenly believes that most remote workers ______.", opts: ["A. earn less than office staff", "B. work shorter hours", "C. live in large cities", "D. are under thirty"], ans: "C", exp: "Đáp án <strong>C</strong>. Người phỏng vấn nói 'most remote workers live in big cities', Helen sửa lại đó là hiểu lầm phổ biến." },
+    { id: "l21", q: "21. According to the survey Helen quotes, productivity was highest among people who ______.", opts: ["A. never went to the office", "B. went in every day", "C. went in two or three days a week", "D. went in once a month"], ans: "C", exp: "Đáp án <strong>C</strong>. Kết quả tốt nhất thuộc về nhóm đến văn phòng 2–3 ngày/tuần." },
+    { id: "l22", q: "22. What does David see as the main attraction of working from home?", opts: ["A. saving money on clothes", "B. avoiding the daily journey", "C. having a quieter room", "D. eating healthier food"], ans: "B", exp: "Đáp án <strong>B</strong>. Không phải đi lại hàng ngày ('Not having to travel every day')." },
+    { id: "l23", q: "23. Which problem does David NOT mention?", opts: ["A. feeling isolated", "B. finding it hard to stop working", "C. poor internet connections", "D. back pain"], ans: "C", exp: "Đáp án <strong>C</strong>. David có nhắc tới cô đơn (lonely), khó dừng làm việc (hard to switch off), đau lưng (back aches), không nhắc tới mạng yếu." },
+    { id: "l24", q: "24. David thinks companies could help most by ______.", opts: ["A. paying higher salaries", "B. training managers", "C. buying new software", "D. holding more meetings"], ans: "B", exp: "Đáp án <strong>B</strong>. Đào tạo quản lý cách dẫn dắt nhân viên từ xa." },
+    { id: "l25", q: "25. What best sums up their views on the future of offices?", opts: ["A. David is more certain that offices will disappear.", "B. Helen thinks nothing will change.", "C. They agree offices will remain but be used differently.", "D. They agree young staff should always work in offices."], ans: "C", exp: "Đáp án <strong>C</strong>. Cả hai đồng ý văn phòng vẫn tồn tại nhưng được sử dụng theo cách khác (để gặp gỡ, làm việc nhóm)." }
+];
+
+const gPart1 = [
+    { id: "g1", q: "1. The population of this city is far larger ______.", opts: ["A. to compare with my town", "B. than that of my town", "C. than my town", "D. than my town has"], ans: "B", exp: "Đáp án <strong>B</strong>. So sánh 'the population of this city' với 'that (= the population) of my town'." },
+    { id: "g2", q: "2. Enjoyable as the trip was, I would ______ stayed at home to revise.", opts: ["A. sooner have", "B. rather to have", "C. prefer to", "D. like having"], ans: "A", exp: "Đáp án <strong>A</strong>. Cấu trúc: would sooner/rather + have + V3/ed (tiếc nuối điều gì trong quá khứ)." },
+    { id: "g3", q: "3. “Would you mind if I opened the window?” “______”", opts: ["A. Yes, of course you can.", "B. Without doubt.", "C. Not at all, go ahead.", "D. Never mind."], ans: "C", exp: "Đáp án <strong>C</strong>. Trả lời lịch sự cho câu hỏi xin phép 'Would you mind...?'" },
+    { id: "g4", q: "4. Minh has never studied Korean, but he managed to ______ a few phrases during his holiday.", opts: ["A. take up", "B. keep up", "C. draw up", "D. pick up"], ans: "D", exp: "Đáp án <strong>D</strong>. <em>pick up</em>: học lỏm, tiếp thu tự nhiên (một ngôn ngữ/kỹ năng)." },
+    { id: "g5", q: "5. ______, she refused to give up.", opts: ["A. Exhausted though she was", "B. Though exhausted she was", "C. As she was exhausted", "D. Exhausted as was she"], ans: "A", exp: "Đáp án <strong>A</strong>. Đảo ngữ nhượng bộ: Adj/Adv + though/as + S + V." },
+    { id: "g6", q: "6. If I ______ that documentary last week, I wouldn’t know so much about coral reefs now.", opts: ["A. didn’t watch", "B. hadn’t watched", "C. wouldn’t watch", "D. haven’t watched"], ans: "B", exp: "Đáp án <strong>B</strong>. Câu điều kiện hỗn hợp loại 3–2 (giả thiết trái quá khứ 'last week', kết quả trái hiện tại 'now')." },
+    { id: "g7", q: "7. His grandfather was ______ injured in the accident but is slowly recovering.", opts: ["A. deeply", "B. fatally", "C. seriously", "D. highly"], ans: "C", exp: "Đáp án <strong>C</strong>. Collocation: <em>seriously injured</em> (bị thương nặng)." },
+    { id: "g8", q: "8. You ______ the report yesterday; the deadline isn’t until next month.", opts: ["A. mustn’t have finished", "B. can’t finish", "C. shouldn’t finish", "D. needn’t have finished"], ans: "D", exp: "Đáp án <strong>D</strong>. <em>needn’t have + V3/ed</em>: đáng lẽ không cần làm (nhưng đã làm rồi)." },
+    { id: "g9", q: "9. Nothing serious happened while we were away, ______?", opts: ["A. did it", "B. didn’t it", "C. did they", "D. didn’t they"], ans: "A", exp: "Đáp án <strong>A</strong>. Chủ ngữ 'Nothing' mang nghĩa phủ định => câu hỏi đuôi khẳng định với đại từ 'it'." },
+    { id: "g10", q: "10. When I failed my driving test, my brother told me to keep my ______ up.", opts: ["A. head", "B. chin", "C. nose", "D. eyebrow"], ans: "B", exp: "Đáp án <strong>B</strong>. Thành ngữ: <em>keep your chin up</em> (giữ vững tinh thần, đừng nản lòng)." },
+    { id: "g11", q: "11. ______ the heavy rain, the organisers decided to move the concert indoors.", opts: ["A. Akin to", "B. Prior", "C. In view of", "D. Given that"], ans: "C", exp: "Đáp án <strong>C</strong>. <em>In view of + N</em>: xét đến, vì." },
+    { id: "g12", q: "12. The witness was asked to ______ an oath before giving evidence.", opts: ["A. take", "B. make", "C. do", "D. put"], ans: "A", exp: "Đáp án <strong>A</strong>. Collocation: <em>take an oath</em> (tuyên thệ)." },
+    { id: "g13", q: "13. The novel manages to ______ the atmosphere of a small fishing village.", opts: ["A. seize", "B. grip", "C. secure", "D. capture"], ans: "D", exp: "Đáp án <strong>D</strong>. <em>capture the atmosphere</em>: nắm bắt/lột tả được bầu không khí." },
+    { id: "g14", q: "14. My uncle is a man of his ______; if he promises to help, he will.", opts: ["A. speech", "B. saying", "C. word", "D. voice"], ans: "C", exp: "Đáp án <strong>C</strong>. Thành ngữ: <em>a man of his word</em> (người giữ lời hứa)." },
+    { id: "g15", q: "15. The police could not charge him because the evidence was not ______.", opts: ["A. conclusive", "B. extensive", "C. persistent", "D. decisive of"], ans: "A", exp: "Đáp án <strong>A</strong>. <em>conclusive evidence</em>: bằng chứng thuyết phục/xác đáng." }
+];
+
+const gPart2 = [
+    { id: "g16", label: "16. INSPIRE", ans: ["inspirational"], exp: "Tính từ bổ nghĩa cho 'travel books': <strong>inspirational</strong> (truyền cảm hứng)." },
+    { id: "g17", label: "17. SEEM", ans: ["seemingly"], exp: "Trạng từ đứng trước tính từ 'endless': <strong>seemingly</strong> (dường như)." },
+    { id: "g18", label: "18. COURAGE", ans: ["courageous"], exp: "Tính từ song song với 'calm': <strong>courageous</strong> (dũng cảm)." },
+    { id: "g19", label: "19. LIKELY", ans: ["unlikely"], exp: "Nghĩa phủ định (ít kinh nghiệm đi biển): <strong>unlikely</strong> (khó có thể/không giống)." },
+    { id: "g20", label: "20. STRONG", ans: ["strengthens"], exp: "Động từ chia ngôi thứ 3 số ít theo 'confidence': <strong>strengthens</strong> (củng cố/mạnh lên)." }
+];
+
+const gPart3 = [
+    { id: "g21", q: "21. I hate going to the dentist, but I’ll just have to ______ and make an appointment.", ans: ["bite the bullet"], exp: "Đáp án: <strong>bite the bullet</strong> (cắn răng chịu đựng để làm điều khó chịu)." },
+    { id: "g22", q: "22. The teacher played a short game to ______ on the first day of class.", ans: ["break the ice"], exp: "Đáp án: <strong>break the ice</strong> (phá vỡ sự ngượng ngùng ban đầu)." },
+    { id: "g23", q: "23. Don’t ______ by celebrating before the results are announced.", ans: ["jump the gun"], exp: "Đáp án: <strong>jump the gun</strong> (hành động hấp tấp, vội vàng trước khi có kết quả)." },
+    { id: "g24", q: "24. In our family, it is my grandmother who ______.", ans: ["calls the shots"], exp: "Đáp án: <strong>calls the shots</strong> (người nắm quyền quyết định; chia ngôi thứ 3 số ít sau 'who' chỉ grandmother)." },
+    { id: "g25", q: "25. After missing three deadlines, he had to go to his boss and ______.", ans: ["face the music"], exp: "Đáp án: <strong>face the music</strong> (chịu trận, đối mặt với hậu quả/lời khiển trách)." }
+];
+
+const rPart1 = [
+    { id: "r1", q: "1.", opts: ["A. afford", "B. provide", "C. give", "D. present"], ans: "B", exp: "Đáp án <strong>B</strong>. <em>provide part of the answer</em> (cung cấp một phần lời giải)." },
+    { id: "r2", q: "2.", opts: ["A. controlled", "B. checked", "C. limited", "D. ruled"], ans: "A", exp: "Đáp án <strong>A</strong>. <em>controlled conditions</em> (điều kiện được kiểm soát)." },
+    { id: "r3", q: "3.", opts: ["A. face", "B. suffer", "C. contend", "D. undergo"], ans: "C", exp: "Đáp án <strong>C</strong>. <em>contend with</em> (đối phó/đương đầu với)." },
+    { id: "r4", q: "4.", opts: ["A. refuse", "B. litter", "C. rubbish", "D. waste"], ans: "D", exp: "Đáp án <strong>D</strong>. <em>waste</em> (sự lãng phí nước)." },
+    { id: "r5", q: "5.", opts: ["A. point", "B. show", "C. make", "D. speak"], ans: "A", exp: "Đáp án <strong>A</strong>. <em>point out</em> (chỉ ra)." },
+    { id: "r6", q: "6.", opts: ["A. Therefore", "B. Nevertheless", "C. Moreover", "D. Likewise"], ans: "B", exp: "Đáp án <strong>B</strong>. <em>Nevertheless</em> (tuy nhiên - chỉ sự tương phản với ưu điểm nêu trước)." },
+    { id: "r7", q: "7.", opts: ["A. number", "B. deal", "C. amount", "D. sum of"], ans: "C", exp: "Đáp án <strong>C</strong>. <em>a large amount of + N không đếm được (electricity)</em>." },
+    { id: "r8", q: "8.", opts: ["A. range", "B. series", "C. row", "D. scale"], ans: "A", exp: "Đáp án <strong>A</strong>. <em>a limited range of crops</em> (một phạm vi/chủng loại cây trồng hạn chế)." },
+    { id: "r9", q: "9.", opts: ["A. benefit", "B. profit", "C. gain", "D. income"], ans: "B", exp: "Đáp án <strong>B</strong>. <em>at a profit</em> (có lãi/sinh lời)." },
+    { id: "r10", q: "10.", opts: ["A. exchange", "B. change", "C. reserve", "D. replace"], ans: "D", exp: "Đáp án <strong>D</strong>. <em>replace traditional agriculture</em> (thay thế nông nghiệp truyền thống)." }
+];
+
+const rPart2 = [
+    { id: "r11", label: "11.", ans: ["when", "if"], exp: "Đáp án: <strong>when / if</strong> (khi / nếu)." },
+    { id: "r12", label: "12.", ans: ["where"], exp: "Đáp án: <strong>where</strong> (đại từ quan hệ chỉ nơi chốn)." },
+    { id: "r13", label: "13.", ans: ["of"], exp: "Đáp án: <strong>of</strong> (cụm <em>free of charge</em>: miễn phí)." },
+    { id: "r14", label: "14.", ans: ["then"], exp: "Đáp án: <strong>then</strong> (cụm <em>since then</em>: kể từ đó)." },
+    { id: "r15", label: "15.", ans: ["over", "in"], exp: "Đáp án: <strong>over / in</strong> (<em>hand over/in</em>: bàn giao)." },
+    { id: "r16", label: "16.", ans: ["as"], exp: "Đáp án: <strong>as</strong> (cấu trúc <em>so as to + V</em>: để làm gì)." },
+    { id: "r17", label: "17.", ans: ["be"], exp: "Đáp án: <strong>be</strong> (bị động <em>can be saved</em>)." },
+    { id: "r18", label: "18.", ans: ["beyond"], exp: "Đáp án: <strong>beyond</strong> (<em>go beyond</em>: vượt ra ngoài)." },
+    { id: "r19", label: "19.", ans: ["another"], exp: "Đáp án: <strong>another</strong> (<em>one another</em>: lẫn nhau)." },
+    { id: "r20", label: "20.", ans: ["as"], exp: "Đáp án: <strong>as</strong> (<em>be seen as</em>: được coi như là)." }
+];
+
+const rPart3 = [
+    { id: "r21", q: "21. Section A heading:", opts: ["i", "ii", "iii", "iv", "v"], ans: "iii", exp: "Đáp án <strong>iii</strong> (Early hopes meet practical limits: những kỳ vọng sớm gặp giới hạn thực tế)." },
+    { id: "r22", q: "22. Section B heading:", opts: ["i", "ii", "iii", "iv", "v"], ans: "iv", exp: "Đáp án <strong>iv</strong> (Teaching large numbers efficiently: giảng dạy số lượng lớn hiệu quả)." },
+    { id: "r23", q: "23. Section C heading:", opts: ["i", "ii", "iii", "iv", "v"], ans: "i", exp: "Đáp án <strong>i</strong> (Learning by doing, with greater caution: học qua thực hành với sự thận trọng hơn)." },
+    { id: "r24", q: "24. A device was invented that could mark tests immediately.", opts: ["A", "B", "C", "D"], ans: "A", exp: "Đáp án <strong>A (1920s)</strong>. Sidney Pressey thiết kế máy chấm trắc nghiệm tự động vào thập niên 1920." },
+    { id: "r25", q: "25. Screens were seen as a solution to crowded classrooms.", opts: ["A", "B", "C", "D"], ans: "B", exp: "Đáp án <strong>B (1950s)</strong>. TV được xem là giải pháp khi lớp học quá tải." },
+    { id: "r26", q: "26. Pupils began to be expected to write programs.", opts: ["A", "B", "C", "D"], ans: "C", exp: "Đáp án <strong>C (1980s)</strong>. Từ thập niên 1980, học sinh được yêu cầu viết chương trình đơn giản." },
+    { id: "r27", q: "27. Some people predicted that textbooks would no longer be needed.", opts: ["A", "B", "C", "D"], ans: "A", exp: "Đáp án <strong>A (1920s)</strong>." },
+    { id: "r28", q: "28. A method rewarded learners for every right answer.", opts: ["A", "B", "C", "D"], ans: "B", exp: "Đáp án <strong>B (1950s)</strong>. Máy dạy học của B. F. Skinner." },
+    { id: "r29", q: "29. Interactive boards became widespread.", opts: ["A", "B", "C", "D"], ans: "D", exp: "Đáp án <strong>D (2000s)</strong>." },
+    { id: "r30", q: "30. Broadcasts were expected to bring top lecturers to rural areas.", opts: ["A", "B", "C", "D"], ans: "A", exp: "Đáp án <strong>A (1920s)</strong>." }
+];
+
+const rPart4 = [
+    { id: "r31", q: "31. The main purpose of the text is to ______.", opts: ["A. persuade readers to buy fair trade goods", "B. outline the development of chocolate", "C. compare chocolate from different countries", "D. explain how to make chocolate"], ans: "B", exp: "Đáp án <strong>B</strong>. Khái quát quá trình phát triển của sô-cô-la qua các thời kỳ." },
+    { id: "r32", q: "32. Which is NOT true of early chocolate in the Americas?", opts: ["A. It was drunk.", "B. It could taste bitter.", "C. It was sweetened with cane sugar.", "D. Its beans had value as currency."], ans: "C", exp: "Đáp án <strong>C</strong>. Nó chỉ được làm ngọt bằng đường khi được người Tây Ban Nha mang sang châu Âu." },
+    { id: "r33", q: "33. The word “palatable” in paragraph 2 is closest in meaning to ______.", opts: ["A. pleasant to taste", "B. easy to carry", "C. cheap to produce", "D. good for health"], ans: "A", exp: "Đáp án <strong>A</strong>. <em>palatable</em> = ngon miệng, dễ chịu khi nếm." },
+    { id: "r34", q: "34. Why does the writer mention doctors in paragraph 2?", opts: ["A. to prove chocolate cures illness", "B. to show opinions about its effects were divided", "C. to explain why it was expensive", "D. to show why chocolate houses closed"], ans: "B", exp: "Đáp án <strong>B</strong>. Có bác sĩ khuyên dùng, có người cảnh báo có hại -> ý kiến trái chiều." },
+    { id: "r35", q: "35. What did van Houten’s press do?", opts: ["A. added milk to cocoa", "B. shaped bars", "C. separated much of the fat from the beans", "D. made chocolate smoother"], ans: "C", exp: "Đáp án <strong>C</strong>. Tách phần lớn chất béo (bơ ca cao) ra khỏi hạt." },
+    { id: "r36", q: "36. Who first is linked in the text with making a solid bar?", opts: ["A. Lindt", "B. Nestlé", "C. Peter", "D. Fry’s"], ans: "D", exp: "Đáp án <strong>D</strong>. Hãng Fry's của Anh." },
+    { id: "r37", q: "37. The word “which” in “which gave chocolate a smooth texture” refers to ______.", opts: ["A. milk chocolate", "B. conching", "C. condensed milk", "D. Switzerland"], ans: "B", exp: "Đáp án <strong>B</strong>. Quy trình conching." },
+    { id: "r38", q: "38. Which helped to make chocolate affordable?", opts: ["A. cheaper sugar", "B. gift boxes", "C. royal support", "D. fair trade schemes"], ans: "A", exp: "Đáp án <strong>A</strong>. Giá đường giảm (falling sugar prices)." },
+    { id: "r39", q: "39. What is implied about West African cacao farming?", opts: ["A. It is where cacao first grew.", "B. It faces both economic and environmental problems.", "C. It produces only expensive chocolate.", "D. It is no longer affected by disease."], ans: "B", exp: "Đáp án <strong>B</strong>. Nông dân thu nhập thấp (kinh tế), cây dễ bị bệnh và ảnh hưởng khí hậu (môi trường)." },
+    { id: "r40", q: "40. In which century did chocolate first reach Europe, according to the text?", opts: ["A. the 15th", "B. the 16th", "C. the 17th", "D. the 19th"], ans: "B", exp: "Đáp án <strong>B</strong>. Thế kỷ 16." }
+];
+
+const wPart1 = [
+    { id: "w1", q: "1. The new library is three times as large as the old one.<br>➢ The old library is one third", ans: ["the size of the new one", "the size of the new one."], exp: "Đáp án chuẩn: <strong>the size of the new one.</strong>" },
+    { id: "w2", q: "2. The film was so moving that many viewers cried.<br>➢ Such was", ans: ["the emotional power of the film that many viewers cried", "the emotional power of the film that many viewers cried.", "the moving film that many viewers cried"], exp: "Đáp án chuẩn: <strong>the emotional power of the film that many viewers cried.</strong> (Đảo ngữ: Such + be + N + that...)" },
+    { id: "w3", q: "3. He himself confessed to being jealous of his friend.<br>➢ On his", ans: ["own admission, he was jealous of his friend", "own admission, he was jealous of his friend.", "own admission he was jealous of his friend"], exp: "Đáp án chuẩn: <strong>own admission, he was jealous of his friend.</strong> (<em>On one's own admission</em>: theo chính lời thú nhận của ai)." },
+    { id: "w4", q: "4. We interviewed eight students, and only three of them had been abroad.<br>➢ We interviewed eight students,", ans: ["only three of whom had been abroad", "only three of whom had been abroad."], exp: "Đáp án chuẩn: <strong>only three of whom had been abroad.</strong> (Mệnh đề quan hệ rút gọn dùng 'whom')." },
+    { id: "w5", q: "5. I can’t understand these instructions at all.<br>➢ I can’t make head", ans: ["or tail of these instructions", "or tail of these instructions."], exp: "Đáp án chuẩn: <strong>or tail of these instructions.</strong> (<em>can't make head or tail of sth</em>: không hiểu đầu đuôi gì cả)." }
+];
+
+const wPart2 = [
+    { id: "w6", q: "6. Without my teacher’s advice, I would have failed. (<strong>BEEN</strong>)<br>➢ If it ______________________ advice, I would have failed.", ans: ["had not been for my teacher's", "had not been for my teacher’s", "hadn't been for my teacher's", "hadn't been for my teacher’s"], exp: "Đáp án chuẩn: <strong>had not been for my teacher’s</strong>" },
+    { id: "w7", q: "7. Lan had promised to come to the meeting, but she didn’t come. (<strong>SHOW</strong>)<br>➢ Although Lan had promised to come to the meeting, she ______________________.", ans: ["did not show up", "didn't show up", "did not show up."], exp: "Đáp án chuẩn: <strong>did not show up</strong> (<em>show up</em>: xuất hiện)." },
+    { id: "w8", q: "8. They postponed the match because of the storm. (<strong>PUT</strong>)<br>➢ The match ______________________ the storm.", ans: ["was put off because of", "was put off due to", "was put off owing to"], exp: "Đáp án chuẩn: <strong>was put off because of</strong> (<em>put off</em>: trì hoãn)." },
+    { id: "w9", q: "9. I am sure she will win the prize. (<strong>DOUBT</strong>)<br>➢ There is ______________________ the prize.", ans: ["no doubt that she will win", "no doubt she will win"], exp: "Đáp án chuẩn: <strong>no doubt that she will win</strong>" },
+    { id: "w10", q: "10. Could you watch my bag while I buy the tickets? (<strong>EYE</strong>)<br>➢ Could you ______________________ while I buy the tickets?", ans: ["keep an eye on my bag"], exp: "Đáp án chuẩn: <strong>keep an eye on my bag</strong> (<em>keep an eye on</em>: để mắt/trông chừng)." }
+];
+
+// === RENDER CÂU HỎI ===
+function renderTF(list, elId) {
+    const el = document.getElementById(elId);
+    list.forEach(item => {
+        el.innerHTML += `<div class="q-item" id="box-${item.id}">
+            <div class="q-text">${item.q}</div>
+            <div class="options">
+                <label><input type="radio" name="${item.id}" value="T"> True (T)</label>
+                <label><input type="radio" name="${item.id}" value="F"> False (F)</label>
+            </div>
+            <div class="explanation" id="exp-${item.id}">${item.exp}</div>
+        </div>`;
+    });
+}
+function renderMCQ(list, elId, vertical = true) {
+    const el = document.getElementById(elId);
+    list.forEach(item => {
+        let optsHtml = item.opts.map(o => {
+            const val = o.split('.')[0].trim();
+            return `<label><input type="radio" name="${item.id}" value="${val}"> ${o}</label>`;
+        }).join('');
+        el.innerHTML += `<div class="q-item" id="box-${item.id}">
+            <div class="q-text">${item.q}</div>
+            <div class="options ${vertical ? 'vertical' : ''}">${optsHtml}</div>
+            <div class="explanation" id="exp-${item.id}">${item.exp}</div>
+        </div>`;
+    });
+}
+function renderText(list, elId, wide = false) {
+    const el = document.getElementById(elId);
+    list.forEach(item => {
+        el.innerHTML += `<div class="q-item" id="box-${item.id}">
+            <div class="q-text">${item.q}</div>
+            <input type="text" class="${wide ? 'wide-input' : 'inline-input'}" name="${item.id}" id="${item.id}" placeholder="Nhập câu trả lời...">
+            <div class="explanation" id="exp-${item.id}">${item.exp}</div>
+        </div>`;
+    });
+}
+function renderGapExp(list, elId) {
+    const el = document.getElementById(elId);
+    list.forEach(item => {
+        el.innerHTML += `<div class="explanation" id="exp-${item.id}"><strong>${item.label}</strong> ${item.exp}</div>`;
+    });
+}
+
+renderTF(lPart1, 'l-part1');
+renderText(lPart2, 'l-part2', false);
+renderMCQ(lPart3, 'l-part3', true);
+renderMCQ(gPart1, 'g-part1', false);
+renderGapExp(gPart2, 'g-part2-exp');
+renderText(gPart3, 'g-part3', false);
+renderMCQ(rPart1, 'r-part1', false);
+renderGapExp(rPart2, 'r-part2-exp');
+renderMCQ(rPart3, 'r-part3', false);
+renderMCQ(rPart4, 'r-part4', true);
+renderText(wPart1, 'w-part1', true);
+renderText(wPart2, 'w-part2', true);
+
+// === ĐẾM TỪ ESSAY ===
+const essayEl = document.getElementById('essay-text');
+essayEl.addEventListener('input', () => {
+    const words = essayEl.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+    document.getElementById('essay-count').textContent = `Số từ: ${words}`;
+});
+
+// === ĐỒNG HỒ ĐẾM NGƯỢC 150 PHÚT ===
+let totalSeconds = 150 * 60;
+const startSeconds = totalSeconds;
+let submitted = false;
+
+const timerInterval = setInterval(() => {
+    if (submitted) return;
+    totalSeconds--;
+    if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').textContent = "00:00";
+        alert("Hết giờ làm bài! Hệ thống sẽ tự động nộp bài.");
+        submitQuiz(true);
+        return;
+    }
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    document.getElementById('timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}, 1000);
+
+// === CHẤM ĐIỂM ===
+function norm(str) {
+    return (str || "").toString().trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.,!?]+$/, '');
+}
+
+function checkRadio(list) {
+    let score = 0;
+    list.forEach(item => {
+        const checked = document.querySelector(`input[name="${item.id}"]:checked`);
+        const val = checked ? checked.value : "";
+        const box = document.getElementById(`box-${item.id}`);
+        const exp = document.getElementById(`exp-${item.id}`);
+        exp.style.display = "block";
+        if (val.toLowerCase() === item.ans.toLowerCase()) {
+            score++;
+            box.classList.add('correct');
+        } else {
+            box.classList.add('wrong');
+        }
+    });
+    return score;
+}
+
+function checkText(list, hasBox = true) {
+    let score = 0;
+    list.forEach(item => {
+        const input = document.getElementById(item.id);
+        const val = norm(input ? input.value : "");
+        const exp = document.getElementById(`exp-${item.id}`);
+        exp.style.display = "block";
+        const ok = item.ans.some(a => norm(a) === val);
+        if (hasBox) {
+            const box = document.getElementById(`box-${item.id}`);
+            box.classList.add(ok ? 'correct' : 'wrong');
+        } else if (input) {
+            input.style.borderColor = ok ? '#059669' : '#dc2626';
+            input.style.backgroundColor = ok ? '#f0fdf4' : '#fef2f2';
+        }
+        if (ok) score++;
+    });
+    return score;
+}
+
+function submitQuiz(auto = false) {
+    if (submitted) return;
+    const name = document.getElementById('student-name').value.trim();
+    const sbd = document.getElementById('student-sbd').value.trim();
+    if (!auto && (!name || !sbd)) {
+        alert("Vui lòng nhập đầy đủ Họ và tên và SBD/Lớp trước khi nộp bài!");
+        document.getElementById('student-name').focus();
+        return;
+    }
+
+    submitted = true;
+    clearInterval(timerInterval);
+    document.getElementById('submit-btn').disabled = true;
+    document.getElementById('submit-btn').textContent = "ĐÃ NỘP BÀI";
+
+    // Chấm từng phần
+    const sListen = checkRadio(lPart1) + checkText(lPart2, true) + checkRadio(lPart3);
+    const sGram = checkRadio(gPart1) + checkText(gPart2, false) + checkText(gPart3, true);
+    const sRead = checkRadio(rPart1) + checkText(rPart2, false) + checkRadio(rPart3) + checkRadio(rPart4);
+    const sWrite = checkText(wPart1, true) + checkText(wPart2, true);
+    const totalScore = sListen + sGram + sRead + sWrite;
+
+    // Nhận xét nhanh bài Essay
+    const essayText = essayEl.value.trim();
+    const essayWords = essayText.split(/\s+/).filter(w => w.length > 0).length;
+    const essayFb = document.getElementById('essay-feedback');
+    essayFb.style.display = "block";
+    essayFb.innerHTML = `<strong>Đánh giá sơ bộ bài Essay (${essayWords} từ):</strong> ${
+        essayWords >= 180 && essayWords <= 240 ? "Đạt yêu cầu độ dài (~200 từ)." :
+        essayWords < 180 ? "Hơi ngắn so với yêu cầu (~200 từ)." : "Dài hơn so với yêu cầu (~200 từ)."
+    } Giáo viên sẽ chấm chi tiết nội dung (vấn đề & giải pháp kèm ví dụ), bố cục, từ vựng và ngữ pháp trên Google Sheets.`;
+
+    // Khóa input
+    document.querySelectorAll('#quiz-form input, #quiz-form textarea').forEach(el => el.disabled = true);
+
+    // Hiển thị bảng điểm
+    document.getElementById('total-score').textContent = `${totalScore} / 100`;
+    document.getElementById('s-listen').textContent = sListen;
+    document.getElementById('s-gram').textContent = sGram;
+    document.getElementById('s-read').textContent = sRead;
+    document.getElementById('s-write').textContent = sWrite;
+    document.getElementById('result-panel').style.display = "block";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Tính thời gian làm bài
+    const spent = startSeconds - totalSeconds;
+    const timeSpent = `${Math.floor(spent / 60)} phút ${spent % 60} giây`;
+
+    // Gửi lên Google Sheets
+    const statusEl = document.getElementById('sheet-status');
+    if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes("DAN_LINK")) {
+        statusEl.style.color = "#d97706";
+        statusEl.textContent = "Chưa gắn link Google Apps Script (điểm vẫn hiển thị đầy đủ trên màn hình).";
+        return;
+    }
+
+    fetch(GOOGLE_SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: name || "Không tên",
+            sbd: sbd || "Không rõ",
+            totalScore, listenScore: sListen, gramScore: sGram, readScore: sRead, writeScore: sWrite,
+            essayWords, essayText, timeSpent
+        })
+    }).then(() => {
+        statusEl.textContent = "✓ Đã gửi kết quả và bài luận lên Google Sheets của giáo viên!";
+    }).catch(() => {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Không thể gửi điểm lên Google Sheets (kiểm tra kết nối mạng).";
+    });
+}
+</script>
+</body>
+</html>
